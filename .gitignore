@@ -1,0 +1,11 @@
+# Enunciado recebido da empresa: nao publicar
+Desafio T*.md
+
+.env
+.vs/
+.idea/
+.vscode/
+bin/
+obj/
+
+.claude/
