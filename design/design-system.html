@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jornada · Design System</title>
+<link rel="stylesheet" href="ds.css">
+<style>
+body{font-family:var(--font);background:var(--bg);color:var(--text)}
+main{max-width:1100px;margin:0 auto;padding:var(--s6) var(--s5);display:flex;flex-direction:column;gap:var(--s7)}
+section{display:flex;flex-direction:column;gap:var(--s4)}
+a{color:var(--primary);font-weight:700;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s3)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--s4);align-items:start}
+.sw{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:56px}
+.sw div{padding:var(--s2) var(--s3)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--surface-alt);padding:2px 6px;border-radius:6px;white-space:nowrap}
+pre{font:12px/18px ui-monospace,Consolas,monospace;background:var(--surface-alt);padding:var(--s4);border-radius:var(--r-md);overflow:auto}
+.scroll{overflow-x:auto}
+button.toggle{cursor:pointer}
+</style>
+</head>
+<body class="theme-light">
+<main>
+<div class="row between wrap">
+  <div><div class="logo"><b>J</b>Jornada · Design System</div><div class="body muted">Fonte única para as telas em Flutter. Os valores vivem em <code>ds.css</code>.</div></div>
+  <div class="row"><a href="mockups.html">Ver mocks →</a><button class="btn secondary sm toggle" onclick="document.body.classList.toggle('theme-dark');document.body.classList.toggle('theme-light');colors()">Claro / escuro</button></div>
+</div>
+
+<section><div class="headline">1. Cores</div><div class="grid" id="colors"></div>
+<div class="body muted">A cor nunca é o único sinal de status: o selo sempre tem texto.</div></section>
+
+<section><div class="headline">2. Tipografia</div><div class="card col">
+<div class="row between wrap"><span class="display">06h 55m</span><code>DsType.display · 44/52 · 800</code></div>
+<div class="row between wrap"><span class="headline">Título de tela</span><code>DsType.headline · 24/32 · 700</code></div>
+<div class="row between wrap"><span class="title">Título de card</span><code>DsType.title · 16/24 · 700</code></div>
+<div class="row between wrap"><span class="body">Texto corrido da interface</span><code>DsType.body · 14/20 · 400</code></div>
+<div class="row between wrap"><span class="label">Rótulo de campo</span><code>DsType.label · 13/18 · 600</code></div>
+<div class="row between wrap"><span class="caption muted">Legenda e apoio</span><code>DsType.caption · 12/16 · 500</code></div>
+</div><div class="body muted">Fonte: Plus Jakarta Sans, incluída nos assets do app. Números de horário usam largura fixa (<code>FontFeature.tabularFigures()</code>).</div></section>
+
+<section><div class="headline">3. Espaçamento, bordas e quebras</div><div class="two">
+<div class="card"><table><tr><th>DsSpacing</th><th>dp</th></tr><tr><td>xs · sm · md</td><td>4 · 8 · 12</td></tr><tr><td>lg · xl · xxl · xxxl</td><td>16 · 24 · 32 · 48</td></tr><tr><th>DsRadius</th><th>dp</th></tr><tr><td>sm · md · lg · full</td><td>8 · 12 · 20 · 999</td></tr></table></div>
+<div class="card"><table><tr><th>DsBreakpoint</th><th>Largura</th><th>Navegação</th></tr><tr><td>mobile</td><td>&lt; 600</td><td>barra inferior</td></tr><tr><td>tablet</td><td>600 – 1023</td><td>NavigationRail</td></tr><tr><td>desktop</td><td>≥ 1024</td><td>menu lateral fixo</td></tr></table><div class="caption muted" style="margin-top:12px">Área de toque mínima: 48 dp nas ações principais.</div></div>
+</div></section>
+
+<section><div class="headline">4. Componentes</div><div class="two">
+<div class="card col"><div class="title">DsButton</div><div class="row wrap"><button class="btn">primary</button><button class="btn tonal">tonal</button><button class="btn secondary">secondary</button><button class="btn danger">danger</button><button class="btn ghost">ghost</button><button class="btn" disabled>desabilitado</button><button class="btn sm">small</button></div><div class="caption muted">Props: <code>variant</code> <code>size</code> <code>icon</code> <code>isLoading</code> <code>onPressed</code></div></div>
+<div class="card col"><div class="title">DsTextField</div><div class="field"><span class="label">Normal</span><div class="input muted">nome@empresa.com</div></div><div class="field"><span class="label">Foco</span><div class="input focus">marina@dndgroup.example</div></div><div class="field"><span class="label">Erro</span><div class="input error">marina@</div><span class="caption" style="color:var(--danger)">Informe um e-mail válido</span></div></div>
+<div class="card col"><div class="title">DsStatusChip</div><div class="row wrap"><span class="chip working">Trabalhando</span><span class="chip break">Em pausa</span><span class="chip off">Fora</span><span class="chip danger">Incompleta</span><span class="chip info">Jornada longa</span></div><div class="caption muted">Um <code>enum DsStatus</code> define cor e texto.</div><div class="title">DsTimeZoneTag</div><div><span class="tz">Europe/Lisbon · UTC+0</span></div><div class="title">DsDayBar</div><div class="bar"><i class="w" style="flex:4"></i><i class="p" style="flex:1"></i><i class="w" style="flex:4"></i><i style="flex:2"></i></div><div class="caption muted">Verde: trabalho. Laranja: pausa.</div></div>
+<div class="card col"><div class="title">DsSegmentedControl</div><div><div class="seg"><span class="on">Semana</span><span>Mês</span><span>Período</span></div></div><div class="title">DsAlert</div><div class="alert"><span class="label">Informação</span></div><div class="alert warn"><span class="label">Atenção: jornada aberta há 16h</span></div><div class="alert danger"><span class="label">Não foi possível registrar. Tente de novo.</span></div></div>
+<div class="card col"><div class="title">DsDialog</div><div class="dialog" style="border:1px solid var(--border)"><div class="title">Registrar saída?</div><div class="body muted">Sua jornada de hoje será encerrada.</div><div class="row"><button class="btn secondary sm grow">Cancelar</button><button class="btn sm grow">Confirmar</button></div></div>
+<div class="caption muted">Variante <code>confirm</code>: ações lado a lado.</div>
+<div class="dialog" style="border:1px solid var(--border)"><span class="chip break" style="align-self:flex-start">Atenção</span><div class="title">Você ainda está trabalhando?</div><div class="body muted">Sua jornada está aberta há 16h 20m.</div><button class="btn block">Sim, continuo trabalhando</button><button class="btn secondary block">Não, esqueci a saída</button></div>
+<div class="caption muted">Variante <code>warning</code>: ícone de alerta, ações empilhadas e não fecha ao tocar fora. É o mesmo componente.</div></div>
+<div class="card col"><div class="title">DsSnackbar</div>
+<div class="snack"><span class="ico">✓</span><div class="grow"><div class="label">Pausa registrada</div><div class="caption muted">Às 16:45, horário de Lisboa.</div></div><button class="act">Fechar</button></div>
+<div class="snack error"><span class="ico">!</span><div class="grow"><div class="label">Não foi possível registrar</div><div class="caption muted">Verifique sua conexão.</div></div><button class="act">Tentar de novo</button></div>
+<div class="caption muted">Flutuante. No mobile, acima da barra inferior; na web, no canto inferior direito. Sucesso some em 4 s; erro em 6 s. O ViewModel só informa o resultado, e a View mostra o aviso.</div></div>
+<div class="card col"><div class="title">Estados de tela</div><div class="label muted">DsLoading</div><div class="skeleton" style="width:70%"></div><div class="skeleton"></div><div class="skeleton" style="width:45%"></div><div class="state"><div class="title">Nenhum registro ainda</div><div class="body muted">DsEmptyState: título, explicação e ação opcional.</div></div><div class="state"><div class="title" style="color:var(--danger)">Sem conexão</div><button class="btn tonal sm">Tentar de novo</button><div class="caption muted">DsErrorState</div></div></div>
+</div>
+<div class="body muted">Também entram: <code>DsCard</code> (normal, flat, hero), <code>DsAvatar</code>, <code>DsListItem</code>, <code>DsTimeline</code>, <code>DsDataTable</code> (desktop) e <code>DsAdaptiveScaffold</code>, que troca a navegação conforme a largura.</div></section>
+
+<section><div class="headline">5. Como isso vira Flutter</div>
+<pre>lib/design_system/
+├── design_system.dart          // único import usado pelas telas
+├── tokens/
+│   ├── ds_colors.dart          // ThemeExtension (claro e escuro)
+│   ├── ds_typography.dart
+│   ├── ds_spacing.dart
+│   ├── ds_radius.dart
+│   └── ds_breakpoints.dart
+├── theme/ds_theme.dart         // ThemeData a partir dos tokens
+├── components/
+│   ├── ds_button.dart          ds_text_field.dart    ds_card.dart
+│   ├── ds_status_chip.dart     ds_time_zone_tag.dart ds_day_bar.dart
+│   ├── ds_timeline.dart        ds_avatar.dart        ds_list_item.dart
+│   ├── ds_segmented_control.dart ds_alert.dart       ds_dialog.dart
+│   ├── ds_snackbar.dart
+│   └── ds_loading.dart         ds_empty_state.dart   ds_error_state.dart
+└── layout/ds_adaptive_scaffold.dart</pre>
+<div class="card scroll"><div class="title">Regras</div><table>
+<tr><td>Telas usam só tokens e componentes <code>Ds</code>: nada de cor, fonte ou número solto.</td></tr>
+<tr><td>Componentes não conhecem ViewModel nem repository. Recebem dados e avisam por callback.</td></tr>
+<tr><td>Textos chegam prontos e traduzidos; o design system não tem texto fixo.</td></tr>
+<tr><td>Todo componente funciona no claro e no escuro e tem teste de widget quando tem interação.</td></tr>
+<tr><td>Botão só com ícone tem <code>tooltip</code>, para leitores de tela.</td></tr>
+</table></div></section>
+</main>
+<script>
+const list=[['primary','primary'],['on-primary','onPrimary'],['primary-soft','primarySoft'],['bg','background'],['surface','surface'],['surface-alt','surfaceAlt'],['border','border'],['text','text'],['text-muted','textMuted'],['working','working'],['working-soft','workingSoft'],['break','breakTime'],['break-soft','breakSoft'],['off','off'],['off-soft','offSoft'],['danger','danger'],['danger-soft','dangerSoft'],['info','info'],['info-soft','infoSoft']];
+function colors(){const s=getComputedStyle(document.body);document.getElementById('colors').innerHTML=list.map(([v,n])=>`<div class="sw"><i style="background:var(--${v})"></i><div><div class="label">${n}</div><div class="caption muted">${s.getPropertyValue('--'+v).trim().toUpperCase()}</div></div></div>`).join('')}
+colors();
+</script>
+</body>
+</html>

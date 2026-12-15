@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jornada · Mocks mobile e web</title>
+<link rel="stylesheet" href="ds.css">
+<style>
+body{font-family:var(--font);background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:9;background:var(--surface);border-bottom:1px solid var(--border);padding:var(--s3) var(--s5)}
+header a{color:var(--primary);font-weight:700;font-size:13px;text-decoration:none}
+header button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
+header .seg button{padding:7px 12px;border-radius:var(--r-sm);font:600 13px var(--font);color:var(--text-muted)}
+header .seg button.on{background:var(--surface);color:var(--text)}
+main{padding:var(--s6) var(--s5);max-width:1480px;margin:0 auto}
+section{margin-bottom:var(--s7);scroll-margin-top:80px}
+.frames{display:flex;gap:var(--s6);align-items:flex-start;flex-wrap:wrap;margin-top:var(--s4)}
+.phone{width:375px;height:780px;border:10px solid #101223;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);position:relative;flex:none;box-sizing:content-box}
+.status{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:12px;font-weight:700}
+.screen{flex:1;overflow:auto;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s4)}
+.screen>*,.content>*{flex:none}
+.webwrap{flex:1;min-width:560px}
+.browser{width:1200px;height:760px;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--bg);display:flex;flex-direction:column;box-shadow:var(--shadow);transform-origin:top left}
+.urlbar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:var(--surface-alt);border-bottom:1px solid var(--border)}
+.urlbar i{width:11px;height:11px;border-radius:50%;background:var(--border)}
+.urlbar span{margin-left:var(--s3);background:var(--surface);border-radius:var(--r-full);padding:4px 16px;font-size:12px;color:var(--text-muted);min-width:320px}
+.app{flex:1;display:flex;min-height:0;position:relative}
+.content{flex:1;overflow:auto;padding:var(--s6);display:flex;flex-direction:column;gap:var(--s5)}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:var(--s5);align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4)}
+.toast{position:absolute;z-index:6;display:flex}
+.toast.m{left:12px;right:12px;bottom:92px}
+.toast.w{right:24px;bottom:24px;width:400px}
+.scrim{position:absolute;inset:0;background:rgba(10,11,25,.55);display:flex;align-items:center;justify-content:center;padding:var(--s4);z-index:5}
+</style>
+</head>
+<body class="theme-light">
+<header class="row between wrap">
+  <div class="row"><span class="logo"><b>J</b>Jornada</span><span class="muted label">Mocks</span><a href="design-system.html">Ver design system →</a></div>
+  <div class="row wrap">
+    <nav class="row" id="menu"></nav>
+    <div class="seg" id="lang"></div>
+    <div class="seg" id="theme"></div>
+  </div>
+</header>
+<main id="main"></main>
+<script>
+let lang='pt', theme='light';
+const t=(pt,en,es)=>({pt,en,es})[lang];
+const P={
+ home:'M3 11l9-8 9 8M5 10v10h14V10', clock:'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z',
+ list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', edit:'M4 20h4L19 9l-4-4L4 16z',
+ team:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 7M18 15c3 .5 4 3 4 6',
+ gear:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+ globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+ pause:'M9 5v14M15 5v14', play:'M7 5l12 7-12 7z', exit:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
+ enter:'M9 4H5v16h4M14 8l4 4-4 4M18 12H8', check:'M5 12l5 5 9-10', alert:'M12 4l9 16H3zM12 10v4M12 17h.01', eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z'};
+const ic=n=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const tz=c=>`<span class="tz">${ic('globe')}${c}</span>`;
+const chip=(k,x)=>`<span class="chip ${k}">${x}</span>`;
+const bar=a=>`<div class="bar">${a.map(([k,n])=>`<i class="${k}" style="flex:${n}"></i>`).join('')}</div>`;
+const L={working:()=>t('Trabalhando','Working','Trabajando'),pause:()=>t('Em pausa','On break','En pausa'),off:()=>t('Fora','Off','Fuera'),
+ done:()=>t('Completa','Complete','Completa'),inc:()=>t('Incompleta','Incomplete','Incompleta'),long:()=>t('Jornada longa','Long shift','Jornada larga'),trip:()=>t('Viagem','Travel','Viaje')};
+
+const nav=()=>[['today','home',t('Hoje','Today','Hoy')],['history','list',t('Histórico','History','Historial')],['adjust','edit',t('Ajustes','Requests','Ajustes')],['team','team',t('Time','Team','Equipo')],['settings','gear',t('Config.','Settings','Config.')]];
+const bottom=on=>`<div class="bottomnav">${nav().map(([id,i,x])=>`<div class="${id===on?'on':''}">${ic(i)}${x}</div>`).join('')}</div>`;
+const side=on=>`<aside class="sidebar"><div class="logo" style="margin-bottom:24px"><b>J</b>Jornada</div>${nav().map(([id,i,x])=>`<div class="navitem ${id===on?'on':''}">${ic(i)}${x}</div>`).join('')}<div class="grow"></div><div class="row"><span class="avatar">MC</span><div><div class="label">Marina Costa</div><div class="caption muted">${t('Gestora','Manager','Gestora')}</div></div></div></aside>`;
+const head=(a,b,extra='')=>`<div class="row between"><div class="grow"><div class="headline">${a}</div><div class="body muted">${b}</div></div>${extra}</div>`;
+
+/* ---------- Hoje ---------- */
+const hero=big=>`<div class="card hero col">
+  <div class="row between">${chip('working',L.working())}${tz('Lisboa · UTC+0')}</div>
+  <div><div class="display"${big?' style="font-size:56px;line-height:64px"':''}>06h 55m</div><div class="body muted">${t('trabalhadas hoje · entrada às 09:02','worked today · clocked in at 09:02','trabajadas hoy · entrada a las 09:02')}</div></div>
+  ${bar([['w',208],['p',48],['w',207],['',65]])}
+  <div class="row"><button class="btn secondary grow">${ic('pause')}${t('Pausar','Take a break','Pausar')}</button><button class="btn grow">${ic('exit')}${t('Registrar saída','Clock out','Registrar salida')}</button></div>
+</div>`;
+const ev=(i,k,a,time)=>`<div class="tl"><span class="dot" style="color:var(--${k})">${ic(i)}</span><div class="grow"><div class="label">${a}</div><div class="caption muted">Europe/Lisbon</div></div><div class="title num">${time}</div></div>`;
+const timeline=()=>`<div class="card col"><div class="title">${t('Linha do tempo','Timeline','Línea de tiempo')}</div><div class="timeline">
+ ${ev('enter','working',t('Entrada','Clock in','Entrada'),'09:02')}${ev('pause','break',t('Início da pausa','Break start','Inicio de pausa'),'12:30')}${ev('play','working',t('Retorno','Break end','Regreso'),'13:18')}</div></div>`;
+const week=()=>`<div class="card col"><div class="row between"><span class="title">${t('Esta semana','This week','Esta semana')}</span><span class="title num">24h 43m</span></div>${bar([['w',2443],['',1557]])}<div class="caption muted">${t('Meta de referência: 40h','Reference target: 40h','Objetivo de referencia: 40h')}</div></div>`;
+const today={m:()=>`${head(t('Olá, Marina','Hi, Marina','Hola, Marina'),t('Quinta, 10 de dezembro','Thursday, December 10','Jueves, 10 de diciembre'),'<span class="avatar">MC</span>')}${hero()}${timeline()}${week()}`,
+ w:()=>`${head(t('Olá, Marina','Hi, Marina','Hola, Marina'),t('Quinta, 10 de dezembro','Thursday, December 10','Jueves, 10 de diciembre'))}<div class="grid2"><div class="col" style="gap:24px">${hero(true)}${week()}</div>${timeline()}</div>`};
+
+/* ---------- Jornada longa ---------- */
+const longDlg=()=>`<div class="dialog"><span class="avatar" style="background:var(--break-soft);color:var(--break)">${ic('alert')}</span>
+ <div class="headline">${t('Você ainda está trabalhando?','Are you still working?','¿Sigues trabajando?')}</div>
+ <div class="body muted">${t('Sua jornada está aberta há 16h 20m, desde ontem às 08:00 (Lisboa).','Your shift has been open for 16h 20m, since yesterday 08:00 (Lisbon).','Tu jornada lleva abierta 16h 20m, desde ayer a las 08:00 (Lisboa).')}</div>
+ <button class="btn block">${t('Sim, continuo trabalhando','Yes, still working','Sí, sigo trabajando')}</button>
+ <button class="btn secondary block">${t('Não, esqueci a saída','No, I forgot to clock out','No, olvidé la salida')}</button></div>`;
+
+/* ---------- Snackbar ---------- */
+const snack=(kind,title,msg,act)=>`<div class="snack ${kind}" role="${kind==='error'?'alert':'status'}"><span class="ico">${ic(kind==='error'?'alert':'check')}</span><div class="grow"><div class="label">${title}</div><div class="caption muted">${msg}</div></div><button class="act">${act}</button></div>`;
+const okSnack=()=>snack('success',t('Pausa registrada','Break started','Pausa registrada'),t('Às 16:45, horário de Lisboa.','At 16:45, Lisbon time.','A las 16:45, hora de Lisboa.'),t('Fechar','Close','Cerrar'));
+const errSnack=()=>snack('error',t('Não foi possível registrar','Could not save','No se pudo registrar'),t('Verifique sua conexão.','Check your connection.','Revisa tu conexión.'),t('Tentar de novo','Retry','Reintentar'));
+
+/* ---------- Histórico ---------- */
+const days=()=>[
+ [t('Qui, 10 dez','Thu, Dec 10','Jue, 10 dic'),'09:02 – …','6h 55m',chip('working',L.working()),'Lisboa',[['w',208],['p',48],['w',207]]],
+ [t('Qua, 9 dez','Wed, Dec 9','Mié, 9 dic'),'08:55 – 18:03','8h 08m',chip('off',L.done()),'Lisboa',[['w',215],['p',60],['w',273]]],
+ [t('Ter, 8 dez','Tue, Dec 8','Mar, 8 dic'),'08:00 – 15:40','9h 40m',chip('info',L.trip()),'Lisboa → São Paulo',[['w',300],['p',60],['w',280]]],
+ [t('Seg, 7 dez','Mon, Dec 7','Lun, 7 dic'),'09:10 – ?','—',chip('danger',L.inc()),'Lisboa',[['w',200],['',300]]]];
+const filter=()=>`<div class="seg"><span class="on">${t('Semana','Week','Semana')}</span><span>${t('Mês','Month','Mes')}</span><span>${t('Período','Range','Período')}</span></div>`;
+const history={m:()=>`${head(t('Histórico','History','Historial'),t('7 – 10 dez','Dec 7 – 10','7 – 10 dic')+' · 24h 43m')}${filter()}${days().map(d=>`<div class="card flat col"><div class="row between"><span class="title">${d[0]}</span>${d[3]}</div><div class="row between"><span class="body muted num">${d[1]}</span><span class="title num">${d[2]}</span></div>${bar(d[5])}<div>${tz(d[4])}</div></div>`).join('')}`,
+ w:()=>`${head(t('Histórico','History','Historial'),t('7 – 10 dez','Dec 7 – 10','7 – 10 dic')+' · 24h 43m',filter())}<div class="card"><table><tr><th>${t('Data','Date','Fecha')}</th><th>${t('Horários','Times','Horarios')}</th><th>${t('Local','Place','Lugar')}</th><th style="width:240px">${t('Distribuição','Breakdown','Distribución')}</th><th>Total</th><th>${t('Situação','Status','Estado')}</th></tr>${days().map(d=>`<tr><td class="label">${d[0]}</td><td class="num">${d[1]}</td><td>${tz(d[4])}</td><td>${bar(d[5])}</td><td class="title num">${d[2]}</td><td>${d[3]}</td></tr>`).join('')}</table></div>`};
+
+/* ---------- Ajustes ---------- */
+const form=()=>`<div class="card col"><div class="title">${t('Novo pedido','New request','Nueva solicitud')}</div>
+ <div class="field"><span class="label">${t('Tipo de registro','Entry type','Tipo de registro')}</span><div class="input"><span>${t('Saída','Clock out','Salida')}</span><span>▾</span></div></div>
+ <div class="row"><div class="field grow"><span class="label">${t('Data','Date','Fecha')}</span><div class="input">07/12/2026</div></div><div class="field grow"><span class="label">${t('Horário','Time','Hora')}</span><div class="input num">18:00</div></div></div>
+ <div class="field"><span class="label">${t('Justificativa','Reason','Justificación')}</span><div class="input area muted">${t('Esqueci de registrar a saída.','I forgot to clock out.','Olvidé registrar la salida.')}</div></div>
+ <button class="btn block">${t('Enviar para aprovação','Send for approval','Enviar para aprobación')}</button></div>`;
+const reqs=()=>`<div class="card col"><div class="title">${t('Meus pedidos','My requests','Mis solicitudes')}</div><div>
+ ${[[t('Saída · 7 dez','Clock out · Dec 7','Salida · 7 dic'),chip('break',t('Pendente','Pending','Pendiente'))],[t('Entrada · 2 dez','Clock in · Dec 2','Entrada · 2 dic'),chip('working',t('Aprovado','Approved','Aprobado'))],[t('Retorno · 27 nov','Break end · Nov 27','Regreso · 27 nov'),chip('danger',t('Recusado','Rejected','Rechazado'))]].map(r=>`<div class="item"><span class="grow label">${r[0]}</span>${r[1]}</div>`).join('')}</div></div>`;
+const adjust={m:()=>`${head(t('Ajustes','Requests','Ajustes'),t('Correções passam pelo gestor','Fixes need manager approval','Las correcciones requieren aprobación'))}${form()}${reqs()}`,
+ w:()=>`${head(t('Ajustes','Requests','Ajustes'),t('Correções passam pelo gestor','Fixes need manager approval','Las correcciones requieren aprobación'))}<div class="grid2">${reqs()}${form()}</div>`};
+
+/* ---------- Time ---------- */
+const people=()=>[['RA','Rafael Alves',chip('working',L.working()),'São Paulo','13:45','4h 40m'],['JM','João Mendes',chip('break',L.pause()),'Lisboa','16:45','6h 10m'],['AS','Ana Souza',chip('info',L.long()),'Madrid','17:45','16h 20m'],['LF','Lucía Fernández',chip('off',L.off()),'Madrid','17:45','8h 00m']];
+const kpis=()=>[[t('Trabalhando','Working','Trabajando'),'2','working'],[t('Em pausa','On break','En pausa'),'1','break'],[t('Pendentes','Pending','Pendientes'),'1','danger']];
+const kpi=()=>`<div class="grid3">${kpis().map(k=>`<div class="card flat" style="padding:16px"><div class="headline num" style="color:var(--${k[2]})">${k[1]}</div><div class="caption muted">${k[0]}</div></div>`).join('')}</div>`;
+const approval=()=>`<div class="card col"><div class="title">${t('Aguardando você','Waiting for you','Esperándote')}</div><div class="row"><span class="avatar">JM</span><div class="grow"><div class="label">João Mendes</div><div class="caption muted">${t('Saída · 7 dez · 18:00','Clock out · Dec 7 · 18:00','Salida · 7 dic · 18:00')}</div></div></div><div class="body muted">“${t('A internet caiu ao sair.','Connection dropped when leaving.','Se cayó la conexión al salir.')}”</div><div class="row"><button class="btn danger sm grow">${t('Recusar','Reject','Rechazar')}</button><button class="btn sm grow">${t('Aprovar','Approve','Aprobar')}</button></div></div>`;
+const team={m:()=>`${head(t('Meu time','My team','Mi equipo'),t('Agora, no horário de cada um','Now, in each local time','Ahora, en la hora de cada uno'))}${kpi()}${approval()}<div class="card">${people().map(p=>`<div class="item"><span class="avatar">${p[0]}</span><div class="grow"><div class="label">${p[1]}</div><div class="caption muted">${p[3]} · ${p[4]}</div></div>${p[2]}</div>`).join('')}</div>`,
+ w:()=>`${head(t('Meu time','My team','Mi equipo'),t('Agora, no horário de cada um','Now, in each local time','Ahora, en la hora de cada uno'))}${kpi()}<div class="grid2"><div class="card"><table><tr><th>${t('Pessoa','Person','Persona')}</th><th>${t('Situação','Status','Estado')}</th><th>${t('Hora local','Local time','Hora local')}</th><th>${t('Hoje','Today','Hoy')}</th></tr>${people().map(p=>`<tr><td><div class="row"><span class="avatar">${p[0]}</span><span class="label">${p[1]}</span></div></td><td>${p[2]}</td><td class="num">${p[4]} <span class="muted">${p[3]}</span></td><td class="label num">${p[5]}</td></tr>`).join('')}</table></div>${approval()}</div>`};
+
+/* ---------- Configurações ---------- */
+const prefs=()=>`<div class="card col"><div class="row"><span class="avatar">MC</span><div><div class="title">Marina Costa</div><div class="caption muted">marina@dndgroup.example</div></div></div></div>
+<div class="card col"><div class="title">${t('Idioma','Language','Idioma')}</div><div class="seg">${[['pt','Português'],['en','English'],['es','Español']].map(([k,x])=>`<span class="${k===lang?'on':''}">${x}</span>`).join('')}</div>
+<div class="title">${t('Tema','Theme','Tema')}</div><div class="seg"><span class="${theme==='light'?'on':''}">${t('Claro','Light','Claro')}</span><span class="${theme==='dark'?'on':''}">${t('Escuro','Dark','Oscuro')}</span></div>
+<div class="title">${t('Fuso horário','Time zone','Zona horaria')}</div><div>${tz('Europe/Lisbon · '+t('automático','automatic','automática'))}</div></div>
+<button class="btn danger">${t('Sair da conta','Sign out','Cerrar sesión')}</button>`;
+const settings={m:()=>head(t('Configurações','Settings','Configuración'),'')+prefs(),w:()=>`${head(t('Configurações','Settings','Configuración'),'')}<div class="col" style="max-width:560px">${prefs()}</div>`};
+
+/* ---------- Login ---------- */
+const loginForm=()=>`<div class="col" style="gap:16px;width:100%;max-width:360px">
+ <div><div class="headline">${t('Entrar','Sign in','Iniciar sesión')}</div><div class="body muted">${t('Use o e-mail da empresa','Use your work e-mail','Usa tu correo de la empresa')}</div></div>
+ <div class="field"><span class="label">E-mail</span><div class="input focus">marina@dndgroup.example</div></div>
+ <div class="field"><span class="label">${t('Senha','Password','Contraseña')}</span><div class="input"><span>••••••••</span>${ic('eye')}</div></div>
+ <button class="btn block">${t('Entrar','Sign in','Entrar')}</button>
+ <div class="seg" style="align-self:center">${['PT','EN','ES'].map(x=>`<span class="${x.toLowerCase()===lang?'on':''}">${x}</span>`).join('')}</div></div>`;
+const pitch=()=>`<div class="logo" style="color:#fff"><b style="background:rgba(255,255,255,.18)">J</b>Jornada</div><div class="headline" style="font-size:32px;line-height:40px">${t('Sua jornada, em qualquer fuso.','Your workday, in any time zone.','Tu jornada, en cualquier zona horaria.')}</div><div class="body muted">Dungeons &amp; Dragons Group · Brasil e Europa</div>`;
+
+const screens=[
+ {id:'login',name:()=>'Login',url:'login',m:()=>`<div class="card hero col" style="padding:32px 24px">${pitch()}</div>${loginForm()}`,full:()=>`<div class="card hero col" style="flex:1;justify-content:center;border-radius:0;padding:64px;gap:24px">${pitch()}</div><div style="flex:1;display:grid;place-items:center">${loginForm()}</div>`},
+ {id:'today',name:()=>t('Hoje','Today','Hoy'),url:'today',...today},
+ {id:'long',name:()=>L.long(),url:'today',nav:'today',m:today.m,w:today.w,dlg:longDlg},
+ {id:'success',name:()=>t('Sucesso','Success','Éxito'),url:'today',nav:'today',m:today.m,w:today.w,toast:okSnack},
+ {id:'error',name:()=>t('Erro','Error','Error'),url:'today',nav:'today',m:today.m,w:today.w,toast:errSnack},
+ {id:'history',name:()=>t('Histórico','History','Historial'),url:'history',...history},
+ {id:'adjust',name:()=>t('Ajustes','Requests','Ajustes'),url:'adjustments',...adjust},
+ {id:'team',name:()=>t('Time (gestor)','Team (manager)','Equipo (gestor)'),url:'team',nav:'team',...team},
+ {id:'settings',name:()=>t('Configurações','Settings','Configuración'),url:'settings',...settings}];
+
+function render(){
+ document.body.className='theme-'+theme;
+ menu.innerHTML=screens.map(s=>`<button class="label" onclick="document.getElementById('${s.id}').scrollIntoView()">${s.name()}</button>`).join('');
+ document.getElementById('lang').innerHTML=['pt','en','es'].map(l=>`<button class="${l===lang?'on':''}" onclick="lang='${l}';render()">${l.toUpperCase()}</button>`).join('');
+ document.getElementById('theme').innerHTML=['light','dark'].map(x=>`<button class="${x===theme?'on':''}" onclick="theme='${x}';render()">${x==='light'?'☀':'☾'}</button>`).join('');
+ main.innerHTML=screens.map((s,i)=>{
+  const on=s.nav||s.id, scrim=s.dlg?`<div class="scrim">${s.dlg()}</div>`:'';
+  const web=s.full?s.full():`${side(on)}<div class="content">${s.w()}</div>${scrim}`;
+  const toast=m=>s.toast?`<div class="toast ${m}">${s.toast()}</div>`:'';
+  return `<section id="${s.id}"><div class="headline">${i+1}. ${s.name()}</div><div class="frames">
+   <div class="phone"><div class="status"><span>16:45</span><span>▮▮▮</span></div><div class="screen">${s.m()}</div>${s.full?'':bottom(on)}${scrim}${toast('m')}</div>
+   <div class="webwrap"><div class="browser"><div class="urlbar"><i></i><i></i><i></i><span>jornada.app/${s.url}</span></div><div class="app">${web}${toast('w')}</div></div></div></div></section>`}).join('');
+ fit();
+}
+function fit(){document.querySelectorAll('.webwrap').forEach(w=>{const b=w.firstElementChild,k=Math.min(1,w.clientWidth/1202);b.style.transform=`scale(${k})`;w.style.height=762*k+'px'})}
+addEventListener('resize',fit);
+render();
+</script>
+</body>
+</html>
