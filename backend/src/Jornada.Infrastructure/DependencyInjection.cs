@@ -1,4 +1,5 @@
 using Jornada.Application.Adjustments;
+using Jornada.Application.Auth;
 using Jornada.Application.TimeTracking;
 using Jornada.Infrastructure.Identity;
 using Jornada.Infrastructure.Persistence;
@@ -20,6 +21,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>();
 
         services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IShiftRepository, ShiftRepository>();
         services.AddScoped<TimeTrackingService>();
         services.AddScoped<IAdjustmentRepository, AdjustmentRepository>();
