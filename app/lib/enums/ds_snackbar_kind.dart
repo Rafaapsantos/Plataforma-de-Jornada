@@ -1,0 +1,4 @@
+enum DsSnackbarKind {
+  success,
+  error,
+}
