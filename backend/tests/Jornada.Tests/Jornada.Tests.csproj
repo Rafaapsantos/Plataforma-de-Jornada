@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Jornada.Api\Jornada.Api.csproj" />
     <ProjectReference Include="..\..\src\Jornada.Application\Jornada.Application.csproj" />
     <ProjectReference Include="..\..\src\Jornada.Domain\Jornada.Domain.csproj" />
     <ProjectReference Include="..\..\src\Jornada.Infrastructure\Jornada.Infrastructure.csproj" />
