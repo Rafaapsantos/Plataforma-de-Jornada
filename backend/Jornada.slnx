@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Jornada.Domain/Jornada.Domain.csproj" />
+  </Folder>
+</Solution>
