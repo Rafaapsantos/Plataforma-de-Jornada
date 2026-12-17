@@ -1,0 +1,4 @@
+enum AdjustmentScope {
+  mine,
+  review,
+}

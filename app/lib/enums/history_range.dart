@@ -1,0 +1,4 @@
+enum HistoryRange {
+  week,
+  month,
+}

@@ -1,0 +1,4 @@
+enum SegmentKind {
+  working,
+  onBreak,
+}
