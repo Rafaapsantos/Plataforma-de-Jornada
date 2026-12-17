@@ -1,0 +1,18 @@
+enum AppError {
+  invalidCredentials,
+  tooManyAttempts,
+  unauthorized,
+  network,
+  unexpected,
+  invalidSequence,
+  longShiftConfirmationRequired,
+  confirmationNotNeeded,
+  concurrentUpdate,
+  invalidPeriod,
+  invalidAdjustment,
+  noApprover,
+  duplicateAdjustment,
+  adjustmentNotFound,
+  adjustmentNotAllowed,
+  adjustmentAlreadyDecided,
+}
